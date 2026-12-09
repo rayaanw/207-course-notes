@@ -46,8 +46,7 @@ public class Point {
    */
   @Override
   public String toString() {
-    // TODO
-    return "";
+    return "(" +  this.x + ", " + this.y + ")";
   }
 
   /**
@@ -58,9 +57,12 @@ public class Point {
    */
   @Override
   public boolean equals(Object o) {
-    // TODO: check that o is a Point (use `instanceof`), cast it, and compare
-    //       the x and y fields.
-    return false;
+    if (o instanceof Point){
+      Point other = (Point) o;
+      return other.x == this.x && other.y == this.y;
+    }else{
+      return false;
+    }
   }
 
   /**
@@ -71,7 +73,6 @@ public class Point {
    */
   @Override
   public int hashCode() {
-    // TODO: Objects.hash(x, y) is an easy way to combine the fields.
-    return 0;
+    return Objects.hash(this.x, this.y);
   }
 }
