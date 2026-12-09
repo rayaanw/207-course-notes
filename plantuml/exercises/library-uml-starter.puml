@@ -27,19 +27,70 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Book and DVD differ only in their loan period, so that is a field on
+' BorrowableItem rather than two separate subclasses.
+' Reference-only items cannot be borrowed, so only BorrowableItem realizes
+' the Borrowable interface.
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class BorrowableItem {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + addHold(hold : Hold) : void
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem {
+}
 
-' TODO: add the arrows between all of your types.
+abstract class Person {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + logIn(memberNumber : String) : boolean
+  + placeHold(item : BorrowableItem) : Hold
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - member : Member
+  - item : BorrowableItem
+  + getMember() : Member
+  + getItem() : BorrowableItem
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + find(catalogueNumber : String) : Item
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+Person <|-- Member
+Person <|-- Librarian
+Catalogue "1" o-- "*" Item
+Member "1" -- "*" Hold : places >
+BorrowableItem "1" -- "*" Hold : has >
+Librarian ..> Catalogue : adds items to >
+Librarian ..> Member : waives fee of >
 
 @enduml
